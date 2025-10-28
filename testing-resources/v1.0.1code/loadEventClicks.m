@@ -46,7 +46,6 @@ end
 unFiles = unique(fileNames);
 for i = 1:numel(unFiles) % loop over the different files
     
-    disp(['Number of clicks to find: ' num2str(length(clickUID)) ' - found ' num2str(length(evClicks))])
     % now find the file !
     fileIndex = find(strcmp(openFileNames, unFiles{i}));
     if numel(fileIndex) ~= 1
@@ -57,6 +56,16 @@ for i = 1:numel(unFiles) % loop over the different files
     %     fileClicks = loadClickFile(openFileList(fileIndex).name, ...
     %          0, eventDateRange(2)+oneSecond*2, 5000);
     % click numbers are zero indexed from the database but 1 indexed from file.
-    %     evClicks = [evClicks fileClicks(fileClickNos+1)];
-    evClicks = [evClicks loadPamguardBinaryFile(openFileList(fileIndex).name, 'uidlist', clickUID)];
+    %     evClicks = [evClicks fileClicks(fileClickNos+1)];    
+
+    %2025-06025 had to remove this field as appears in some binry files?
+    newclks = loadPamguardBinaryFile(openFileList(fileIndex).name, 'uidlist', clickUID);
+    if (isfield(newclks, 'signalExcess'))
+        newclks = rmfield(newclks,'signalExcess');
+    end
+    
+    evClicks = [evClicks newclks];
+
+    disp(['Number of clicks to find: ' num2str(length(clickUID)) ' - found ' num2str(length(evClicks))])
+
 end
