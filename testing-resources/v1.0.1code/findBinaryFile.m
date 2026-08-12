@@ -4,6 +4,7 @@ function filePath = findBinaryFile(root, mask, file)
 % right file. 
 persistent lastRoot lastMask;
 persistent masterList namesOnly shortenedNames;
+
 if needFullSearch(lastRoot, lastMask, root, mask)
     maxNameLen = 80; % problem in database limiting names to 80 characters
     masterList = dirsub(root, mask);
@@ -23,9 +24,9 @@ if needFullSearch(lastRoot, lastMask, root, mask)
     lastMask = mask;
 end
 filePath = [];
-wants = find(strcmp(namesOnly, file));
+wants = find(strcmp(namesOnly, strtrim(file)));
 if (numel(wants) == 0)
-    wants = find(strcmp(shortenedNames, file));
+    wants = find(strcmp(shortenedNames, strtrim(file)));
 end
 if numel(wants) ~= 1
     return

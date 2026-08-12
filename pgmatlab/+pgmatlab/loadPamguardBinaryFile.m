@@ -351,6 +351,9 @@ try
                 else
                     nData = nData + 1;
                     dataSet = pgmatlab.utils.checkArrayAllocation(dataSet, nData, dataPoint);
+                    if isempty(dataPoint)
+                        disp(['Warning the datapoint is null' num2str(nData)]);
+                    end
                     dataSet(nData) = dataPoint;
                 end
 

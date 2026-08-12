@@ -7,15 +7,20 @@ file = pgmatlab.utils.charArray(file);
 % right file. 
 persistent lastRoot lastMask;
 persistent masterList namesOnly shortenedNames;
+
 if needFullSearch(lastRoot, lastMask, root, mask)
+
+
     maxNameLen = 80; % problem in database limiting names to 80 characters
     masterList = pgmatlab.utils.dirsub(root, mask);
+
     namesOnly = cell(1,numel(masterList));
     shortenedNames = cell(1,numel(masterList));
     for i = 1:numel(masterList)
         fn = masterList(i).name;
-        fp = masterList(i).folder;
-       namesOnly{i} = fn(length(fp)+2:end);
+        % fp = masterList(i).folder;
+        [~,name,ext] = fileparts(fn);
+       namesOnly{i} = [name, ext];
        shortenedNames{i} = namesOnly{i};
        if length(shortenedNames{i}) > maxNameLen
            shortenedNames{i} = shortenedNames{i}(end-(maxNameLen-1):end);
@@ -24,6 +29,7 @@ if needFullSearch(lastRoot, lastMask, root, mask)
     lastRoot = root;
     lastMask = mask;
 end
+
 filePath = [];
 wants = find(strcmp(namesOnly, file));
 if (numel(wants) == 0)
