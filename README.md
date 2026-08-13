@@ -179,6 +179,7 @@ PAMGuardMatlab supports the following PAMGuard modules:
 - Long Term Spectral Average (LTSA)
 - Noise Band Monitor
 - Noise Monitor
+- SoundTrap Sensor (magnetometer, accelerometer and orientation data from the SWV stream in .sud files)
 
 **Plugins:**
 - Sperm Whale IPI

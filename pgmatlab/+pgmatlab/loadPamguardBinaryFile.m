@@ -207,6 +207,14 @@ try
                     case {'Noise Monitor', 'Noise Band'}
                         moduleObj = pgmatlab.core.modules.processing.NoiseMonitor();
 
+                        % SoundTrap Sensor Module (magnetometer, accelerometer
+                        % and orientation data from the SWV stream in .sud files)
+                    case 'SoundTrap Sensor'
+                        switch fileInfo.fileHeader.streamName
+                            case 'SudSensorData'
+                                moduleObj = pgmatlab.core.modules.processing.SudSensor();
+                        end
+
                         % Deep learning module
                     case 'Deep Learning Classifier'
                         switch fileInfo.fileHeader.streamName

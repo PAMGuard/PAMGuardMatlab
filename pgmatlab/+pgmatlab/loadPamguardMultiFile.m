@@ -64,6 +64,7 @@ for i = 1:numel(unFiles)
         fprintf('Loading file %s %d of %d\n', fileName, i, numel(unFiles));
     end
     
+    disp('Hello loadmultiFile')
     filePath = pgmatlab.utils.findBinaryFile(dir,'*.pgdf',unFiles{i});
     % Ensure the file exists
     if ~exist(filePath, 'file')

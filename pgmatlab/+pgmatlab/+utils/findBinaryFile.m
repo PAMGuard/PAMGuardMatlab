@@ -28,13 +28,17 @@ if needFullSearch(lastRoot, lastMask, root, mask)
     end
     lastRoot = root;
     lastMask = mask;
+
 end
 
 filePath = [];
-wants = find(strcmp(namesOnly, file));
+%must trim the file or errors can occur
+wants = find(strcmp(namesOnly, strtrim(file)));
+
 if (numel(wants) == 0)
     wants = find(strcmp(shortenedNames, file));
 end
+
 if numel(wants) ~= 1
     return
 else
@@ -42,6 +46,8 @@ else
 end
 
 end
+
+
 function full =needFullSearch(lastRoot, lastMask, root, mask)
 if isempty(lastRoot) || isempty(lastMask)
     full = true;

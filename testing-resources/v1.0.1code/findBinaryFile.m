@@ -2,12 +2,15 @@ function filePath = findBinaryFile(root, mask, file)
 % find a file in the root, and mask with a given name. 
 % will make a master list once, then reuse it to find the
 % right file. 
+
 persistent lastRoot lastMask;
 persistent masterList namesOnly shortenedNames;
+
 
 if needFullSearch(lastRoot, lastMask, root, mask)
     maxNameLen = 80; % problem in database limiting names to 80 characters
     masterList = dirsub(root, mask);
+    
     namesOnly = cell(1,numel(masterList));
     shortenedNames = cell(1,numel(masterList));
 
