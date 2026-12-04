@@ -232,9 +232,10 @@ classdef StandardModule < pgmatlab.core.standard.BaseChunk
                                 anId, anLength, anVersion);
                             fseek(fid, filePos + anLength, 'bof');
                     end
-                    if ~isempty(anObj)
-                        % Assign the result of anObj() to a dynamic field of anData.annotations
-                        d = anObj.read(fid, data, fileInfo, anLength, anVersion);
+                    if isobject(anObj)
+                        % Pass an empty struct so the annotation only holds its own
+                        % fields and not a copy of the parent data unit.
+                        d = anObj.read(fid, struct(), fileInfo, anLength, anVersion);
                         data.annotations.(anObj.name) = d;
                     end
                     anEndPos = ftell(fid);
