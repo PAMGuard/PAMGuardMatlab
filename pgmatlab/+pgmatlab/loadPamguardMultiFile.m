@@ -97,7 +97,9 @@ for i = 1:numel(unFiles)
     if isempty(eventData)
         eventData = fileData;
     else
-        eventData = [eventData fileData]; % safe
+        % files can have different optional fields (e.g. signalExcess) so
+        % merge on the union of fields, padding missing ones with [].
+        eventData = unionFieldsConcat(eventData, fileData);
         % eventData = pgmatlab.utils.checkArrayAllocation(eventData, numel(eventData) + numel(fileData), fileData(1));
         % eventData(end-numel(fileData)+1:end) = fileData;
     end
@@ -105,4 +107,19 @@ for i = 1:numel(unFiles)
 end
 % Cut short preallocated eventData to the correct size
 % eventData = eventData(1:nEvents);
+end
+
+function out = unionFieldsConcat(a, b)
+% Concatenate struct arrays a and b, adding any fields missing from either
+% (filled with []) and using the field order of a.
+missingInB = setdiff(fieldnames(a), fieldnames(b));
+missingInA = setdiff(fieldnames(b), fieldnames(a));
+for k = 1:numel(missingInB)
+    [b.(missingInB{k})] = deal([]);
+end
+for k = 1:numel(missingInA)
+    [a.(missingInA{k})] = deal([]);
+end
+b = orderfields(b, a);
+out = [a b];
 end

@@ -11,11 +11,11 @@ function [allData, allBackground, fileInfos] = loadPamguardBinaryFolder(dir, fil
 %       [allData, allBackground, fileInfos] = PGMATLAB.LOADPAMGUARDBINARYFOLDER(dir, fileMask, verbose, varargin)
 %       [allData, allBackground] = PGMATLAB.LOADPAMGUARDBINARYFOLDER(dir, fileMask, verbose, varargin)
 %       allData = PGMATLAB.LOADPAMGUARDBINARYFOLDER(dir, fileMask, verbose, varargin)
-%   
+%
 %       - dir (string, required) is the root directory of the binary data files to be read.
-%       
+%
 %       - fileMask (string, required) is a file mask used to select the files in dir (e.g. "*.pgdf").
-%       
+%
 %       - verbose (integer, default 0) if a non-zero number n then every n files prints a progress log.
 %           To avoid logging set verbose to 0.
 %
@@ -38,7 +38,7 @@ function [allData, allBackground, fileInfos] = loadPamguardBinaryFolder(dir, fil
 %               returns a selection state (0 = skip, 1 = keep, 2 = stop, if data
 %               is ordered).
 %
-%           'sorted', SORTED (default 0): Specify whether the data is sorted. SORTED is a 
+%           'sorted', SORTED (default 0): Specify whether the data is sorted. SORTED is a
 %               logical value (1 true or 0 false). It serves to speed up execution
 %               if the data exceeds the upper bound of a range filter. This applies
 %               if 'timerange' and/or 'uidrange' are provided. Setting SORTED to 1
@@ -65,7 +65,7 @@ function [allData, allBackground, fileInfos] = loadPamguardBinaryFolder(dir, fil
 %       >>> startTime = datenum(2017,10,21,0,25,0);
 %       >>> endTime = datenum(2017,10,21,0,26,0);
 %       >>> [d,b,f] = pgmatlab.loadPamguardBinaryFile("./Data.pgdf", "*.pgdf", 1, @pgmatlab.utils.passalldata, "timerange", [startTime endTime], "sorted", 1)
-%   
+%
 %   For more examples on how to use varargin to specify filters, check out help PGMATLAB.LOADPAMGUARDBINARYFILE.
 %
 %   See also PGMATLAB.LOADPAMGUARDBINARYFILE, PGMATLAB.LOADPAMGUARDBINARYFOLDER.
@@ -93,7 +93,7 @@ end
 allData = [];
 nData = 0;
 allBackground = [];
-nBackground = 0;    
+nBackground = 0;
 
 allFiles = pgmatlab.utils.dirsub(dir, fileMask);
 fileInfos = [];
@@ -113,7 +113,7 @@ for i = 1:numel(allFiles)
 
     % Load binary file data
     [data, fileInfo, selState] = pgmatlab.loadPamguardBinaryFile(allFiles(i).name, varargin{:});
-    
+
     % Populate allData array is necessary
     if ~isempty(data)
         for j = 1:numel(data)
@@ -121,10 +121,14 @@ for i = 1:numel(allFiles)
             data(j).fileName = fileName;
         end
         % this checkArrayAllocation function does not work like this. Don't
+
+
+     
         % use it. Just suffer manual concatenation of arrays - which only
-        % happens once per file, so not so bad. 
+        % happens once per file, so not so bad.
         % allData = [pgmatlab.utils.checkArrayAllocation(allData, nData + length(data), data(1)) data];
-        allData = [allData, data];
+        allData = alignFieldsToExpected(allData, data);
+
         nData = nData + length(data);
     end
 
@@ -161,3 +165,68 @@ end
 if nFileInfos >0
     fileInfos = fileInfos(1:nFileInfos);
 end
+
+end
+
+% Ensure newly loaded structs match the existing allData struct fields.
+% If this is the first file, record the fieldnames to enforce.
+    function out = alignFieldsToExpected(a, b)
+        % alignFieldsToExpected Accepts two struct arrays a and b and returns
+        % a concatenated struct array 'out' that contains only the fields
+        % common to both inputs (preserving field order from 'a' then 'b'
+        % but keeping only shared fields). If either input is empty, the
+        % result is the non-empty input (with fields unchanged). If no
+        % common fields exist, returns an empty array.
+        if isempty(a) && isempty(b)
+            out = [];
+            return;
+        elseif isempty(a)
+            out = b;
+            return;
+        elseif isempty(b)
+            out = a;
+            return;
+        end
+
+        fa = fieldnames(a);
+        fb = fieldnames(b);
+        common = intersect(fa, fb, 'stable');
+        if isempty(common)
+            out = [];
+            return;
+        end
+
+        % Reduce both a and b to only common fields (preserve common order)
+        a_red = rmfield_except(a, common);
+        b_red = rmfield_except(b, common);
+
+        % Concatenate struct arrays
+        out = [a_red, b_red];
+
+        % Helper: remove fields not in keep list (preserve order of keep)
+        function s2 = rmfield_except(s, keep)
+            % If s already has exactly the fields in keep in that order, return
+            fs = fieldnames(s);
+            if isequal(fs(:), keep(:))
+                s2 = s;
+                return;
+            end
+            % For each field present in s but not in keep, remove it
+            remove = setdiff(fs, keep, 'stable');
+            if ~isempty(remove)
+                s = rmfield(s, remove);
+            end
+            % Ensure fields are ordered as in keep; if some keep fields missing,
+            % add them with empty values (shouldn't happen since keep is intersection)
+            fs2 = fieldnames(s);
+            missing = setdiff(keep, fs2, 'stable');
+            for m = 1:numel(missing)
+                s(1).(missing{m}) = [];
+                if numel(s) > 1
+                    [s(2:end).(missing{m})] = deal([]);
+                end
+            end
+            % Reorder fields to match keep
+            s2 = orderfields(s, keep);
+        end
+    end
